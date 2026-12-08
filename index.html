@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WB Bardhaman Services</title>
+<script src="https://sdk.minepi.com/pi-sdk.js"></script>
+<style>
+body{font-family:sans-serif;background:#f5f0ff;margin:0;padding:16px}
+.card{background:#fff;border-radius:16px;padding:16px;margin-bottom:12px;box-shadow:0 2px 8px rgba(0,0,0,.1)}
+h1{color:#6a1b9a;text-align:center}
+button{background:#6a1b9a;color:#fff;border:0;padding:12px 20px;border-radius:10px;width:100%;font-size:16px;margin-top:8px}
+.service{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #eee}
+.price{font-weight:bold;color:#2e7d32}
+input,select{width:100%;padding:10px;margin:6px 0;border:1px solid #ccc;border-radius:8px;box-sizing:border-box}
+</style>
+</head>
+<body>
+<h1>WB Bardhaman Services</h1>
+<p style="text-align:center">Bardhaman Town - Trusted Workers - Pay with Pi</p>
+<div class="card">
+<button onclick="login()">Sign in with Pi</button>
+<p id="user" style="text-align:center">Please login to book</p>
+</div>
+<div class="card">
+<h3>Our Services in Bardhaman</h3>
+<div class="service"><span>Home Cleaning</span><span class="price">0.5 Pi</span></div>
+<div class="service"><span>Plumber</span><span class="price">0.8 Pi</span></div>
+<div class="service"><span>Electrician</span><span class="price">0.8 Pi</span></div>
+<div class="service"><span>Car Wash</span><span class="price">0.4 Pi</span></div>
+<div class="service"><span>Cook / Maid</span><span class="price">1 Pi</span></div>
+<div class="service"><span>Home Shifting</span><span class="price">2 Pi</span></div>
+</div>
+<div class="card">
+<h3>Book a Service</h3>
+<input id="name" placeholder="Your Name">
+<input id="phone" placeholder="Phone Number">
+<select id="service">
+<option>Home Cleaning - 0.5 Pi</option>
+<option>Plumber - 0.8 Pi</option>
+<option>Electrician - 0.8 Pi</option>
+<option>Car Wash - 0.4 Pi</option>
+<option>Cook / Maid - 1 Pi</option>
+<option>Home Shifting - 2 Pi</option>
+</select>
+<input id="address" placeholder="Your Address in Bardhaman">
+<button onclick="book()">Book & Pay with Pi</button>
+<p id="status" style="text-align:center"></p>
+</div>
+<script>
+const Pi = window.Pi;
+Pi.init({ version: "2.0", sandbox: true });
+async function login(){
+  try{
+    const auth = await Pi.authenticate(['username','payments'], onIncomplete);
+    document.getElementById('user').innerText = "Hello, " + auth.user.username;
+  }catch(e){ alert("Login failed: " + e); }
+}
+function onIncomplete(payment){ console.log("Incomplete", payment); }
+function book(){
+  const name = document.getElementById('name').value;
+  const service = document.getElementById('service').value;
+  if(!name){ alert("Please enter your name"); return; }
+  const amount = parseFloat(service.split('-')[1]);
+  Pi.createPayment({ amount: amount, memo: "WB Bardhaman - " + service, metadata: { name: name } }, {
+    onReadyForServerApproval: (id)=>{ document.getElementById('status').innerText = "Payment created: " + id; },
+    onReadyForServerCompletion: (id, txid)=>{ document.getElementById('status').innerText = "Booking Confirmed! Thank you " + name; },
+    onCancel: ()=>{ document.getElementById('status').innerText = "Payment cancelled"; },
+    onError: (e)=>{ alert("Payment error: " + e); }
+  });
+}
+</script>
+</body>
+</html>
